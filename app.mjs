@@ -92,7 +92,7 @@ function renderInsights() {
   document.querySelectorAll('[data-act="view"]').forEach(button =>
     button.setAttribute('aria-pressed', String(button.dataset.value === insightView)));
   $('#insight-content').innerHTML = insightView === 'latest'
-    ? latest ? insightCards(currentParts(latest)) : '<p class="empty">답변에 사용한 반론과 근거가 여기에 표시됩니다.</p>'
+    ? latest ? insightCards(currentParts(latest)) + `<button class="button secondary" type="button" data-act="save" data-id="${esc(latest.id)}">반론 저장</button>` : '<p class="empty">답변에 사용한 반론과 근거가 여기에 표시됩니다.</p>'
     : saved.map(entry => `<div>${insightCards(entry.parts)}
       ${entry.note ? `<p class="empty">콘텐츠 메모 · ${esc(entry.note)}</p>` : ''}
       ${entry.proof ? `<p class="empty">확보할 근거 · ${esc(entry.proof)}</p>` : ''}
@@ -243,27 +243,21 @@ function compareDialog() {
           <meter min="0" max="${rows.length}" value="${count}" aria-label="${esc(reason)} · ${rows.length}명 중 ${count}명"></meter>
         </li>`).join('')}</ul>` : '<p class="empty">두 명 이상이 언급한 반론이 없습니다.</p>'}
       </section>
-      <div class="comparison-cards">${rows.map(({ id, name, parts }) => `
+      <div class="comparison-cards">${rows.map(({ name, parts }) => `
         <article class="comparison-card">
-          <header><h3>${esc(name)}</h3><button class="button secondary" type="button"
-            data-save-comparison="${esc(id)}" aria-label="${esc(name)} 반론 저장">반론 저장</button></header>
+          <header><h3>${esc(name)}</h3></header>
           <div class="comparison-parts">${parts.map(part => `<section><h4>${scopeName(part.scope)}</h4>
             <dl><dt>반론 내용</dt><dd>${esc(part.objection || '—')}</dd>
               <dt>필요한 근거</dt><dd>${esc(part.evidence || '—')}</dd>
               <dt>다음 행동</dt><dd>${esc(part.action || '—')}</dd></dl>
           </section>`).join('')}</div>
         </article>`).join('')}</div>`;
-    $('#comparison').onclick = event => {
-      const key = event.target.closest('[data-save-comparison]')?.dataset.saveComparison;
-      const entry = rows.find(row => row.id === key);
-      if (entry) saveDialog(entry, true);
-    };
   }
   $('#compare-form').onsubmit = event => { event.preventDefault(); compare(); };
   compare();
 }
 
-function saveDialog(message, fromComparison = false) {
+function saveDialog(message) {
   const saved = state.saved.find(entry => entry.message === message.id);
   showDialog('반론 저장', `<form id="save-form">
     ${field('콘텐츠에서 답할 내용', `<textarea name="note" rows="3" maxlength="500" placeholder="예 · 첫 장에서 가격에 포함된 항목을 보여준다">${esc(saved?.note)}</textarea>`)}
@@ -274,10 +268,6 @@ function saveDialog(message, fromComparison = false) {
     const form = new FormData(event.target);
     const entry = { message: message.id, profile: message.profile, name: message.name, question: message.question,
       target: message.target, parts: currentParts(message), note: form.get('note').trim(), proof: form.get('proof').trim() };
-    if (fromComparison) {
-      state.messages.push(message);
-      state.active = message.profile;
-    }
     state.saved = saved ? state.saved.map(other => other.message === message.id ? entry : other) : [...state.saved, entry];
     insightView = 'saved';
     preserve();
