@@ -32,7 +32,7 @@ input::placeholder,textarea::placeholder{color:#6b6b6b}
 .profile-list,.insight-content,.messages{overflow:auto;flex:1;min-height:0}
 .profile-list{padding:12px;display:flex;flex-direction:column;gap:8px}
 .profile-card{position:relative;display:flex;background:white;border-radius:10px}
-.profile-card.active{background:var(--surface);}
+.profile-card.active{background:var(--sky)}
 .profile-select{background:none;border:0;min-width:0;flex:1;text-align:left;display:flex;gap:9px;align-items:center;padding:10px 6px 10px 9px}
 .avatar{height:34px;width:34px;flex:none;display:grid;place-items:center;border-radius:9px;font-size:15px;font-weight:800;color:var(--accent);background:var(--wash)}
 .avatar.hero{background:var(--sky);color:var(--accent);width:39px;height:39px}
