@@ -94,7 +94,6 @@ function insightCards(parts) {
 function renderInsights() {
   const latest = currentMessages().at(-1);
   const saved = state.saved.filter(entry => entry.profile === activeProfile().id);
-  $('#insight-subtitle').textContent = activeProfile().name + '의 가상 응답';
   $('#saved-tab').textContent = `저장됨 ${saved.length}`;
   document.querySelectorAll('[data-act="view"]').forEach(button =>
     button.setAttribute('aria-pressed', String(button.dataset.value === insightView)));
@@ -109,7 +108,6 @@ function renderInsights() {
 }
 
 function render() {
-  $('#catalog-count').textContent = state.items.filter(item => item.active).length;
   renderProfiles();
   renderChat();
   renderInsights();
