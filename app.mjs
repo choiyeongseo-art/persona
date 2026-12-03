@@ -43,7 +43,7 @@ function notify(message) {
 const activeProfile = () => state.profiles.find(profile => profile.id === state.active) ?? state.profiles[0];
 const getItem = itemId => state.items.find(item => item.id === itemId);
 const itemName = itemId => getItem(itemId)?.name;
-const details = profile => [itemName(profile.age), itemName(profile.job), ...profile.attitude.map(itemName)].filter(Boolean).join(' · ');
+const profileBasics = profile => [itemName(profile.age), itemName(profile.job)].filter(Boolean);
 const avatar = (name, hero = false) => `<span class="avatar ${hero ? 'hero' : ''}" aria-hidden="true">${esc(Array.from(name)[0])}</span>`;
 const currentMessages = () => state.messages.filter(message => message.profile === activeProfile().id);
 const currentParts = message => message.useAlternate && message.alternateParts ? message.alternateParts : message.parts;
@@ -54,7 +54,7 @@ function renderProfiles() {
   $('#profile-list').innerHTML = state.profiles.map(profile => `
     <div class="profile-card ${profile.id === activeProfile().id ? 'active' : ''}">
       <button class="profile-select" data-act="select" data-id="${esc(profile.id)}" aria-pressed="${profile.id === activeProfile().id}">
-        ${avatar(profile.name)}<span><strong>${esc(profile.name)}</strong><small>${esc(details(profile))}</small></span>
+        <span><strong>${esc(profile.name)}</strong><small>${profileBasics(profile).map(value => `<span>${esc(value)}</span>`).join('')}</small></span>
       </button>
       <button class="edit" data-act="edit" data-id="${esc(profile.id)}" aria-label="${esc(profile.name)} 설정" title="설정">···</button>
     </div>`).join('');
@@ -62,22 +62,16 @@ function renderProfiles() {
 
 function renderChat() {
   const profile = activeProfile();
-  $('#chat-head').innerHTML = `${avatar(profile.name, true)}<div><h2>${esc(profile.name)}</h2><p>${esc(details(profile))}</p></div>`;
+  $('#chat-head').innerHTML = `${avatar(profile.name, true)}<div><h2>${esc(profile.name)}</h2><div class="profile-tags">${[...profileBasics(profile), ...profile.attitude.map(itemName).filter(Boolean)].map(value => `<span>${esc(value)}</span>`).join('')}</div></div>`;
   const list = currentMessages();
   const messages = $('#messages');
   messages.innerHTML = list.map(message => {
     const parts = currentParts(message);
-    const terms = [...new Set([...parts.flatMap(part => part.terms), ...(message.profileTerms ?? [])])];
     return `
       <div class="message user"><div class="bubble">${esc(message.question)}</div></div>
       <div class="message assistant">${avatar(message.name)}<div class="reply-body">
         <div class="bubble">${parts.map(part => `<p>${esc(part.text)}</p>`).join('')}</div>
-        <div class="message-tools">
-          <details><summary>사용한 키워드 보기</summary><p>${esc(terms.join(' · '))}</p></details>
-          ${message.alternateParts ? `<button class="text-button" data-act="alternate" data-id="${esc(message.id)}">다른 표현 보기</button>` : ''}
-          <button class="text-button" data-act="copy" data-id="${esc(message.id)}">복사</button>
-          <button class="text-button" data-act="save" data-id="${esc(message.id)}">${state.saved.some(entry => entry.message === message.id) ? '저장됨 · 메모' : '반론 저장'}</button>
-        </div></div>
+        </div>
       </div>`;
   }).join('') || '<p class="empty">추천 질문을 선택하거나 메시지를 보내 대화를 시작하세요.</p>';
   messages.scrollTop = messages.scrollHeight;
@@ -366,18 +360,6 @@ document.addEventListener('click', async event => {
   if (act === 'close') dialog.close();
   if (act === 'ask') send(prompts[value], value);
   if (act === 'save') saveDialog(message());
-  if (act === 'alternate') {
-    const scroll = $('#messages').scrollTop;
-    message().useAlternate = !message().useAlternate;
-    preserve();
-    renderChat();
-    $('#messages').scrollTop = scroll;
-    [...$('#messages').querySelectorAll('[data-act="alternate"]')].find(item => item.dataset.id === key)?.focus();
-  }
-  if (act === 'copy') {
-    try { await navigator.clipboard.writeText(currentParts(message()).map(part => part.text).join('\n\n')); notify('답변을 복사했습니다.'); }
-    catch { notify('클립보드 접근이 차단되었습니다.'); }
-  }
   if (act === 'view') { insightView = value; renderInsights(); }
   if (act === 'export') exportCsv();
   if (act === 'mobile') {

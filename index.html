@@ -6,8 +6,8 @@
   <meta name="description" content="페르소나별로 콘텐츠와 제품에 대한 반론을 비교하는 키워드 기반 대시보드">
   <meta name="theme-color" content="#ffffff">
   <title>NARU studio 가상 페르소나 인터뷰</title>
-  <link rel="stylesheet" href="./style.css?v=4">
-  <script type="module" src="./app.mjs?v=4"></script>
+  <link rel="stylesheet" href="./style.css?v=5">
+  <script type="module" src="./app.mjs?v=5"></script>
 </head>
 <body>
   <header class="top">
@@ -34,10 +34,9 @@
         <div class="composer">
           <div class="suggestions" id="suggestions" aria-label="추천 질문"></div>
           <form id="question-form" class="question-form">
-            <input id="question" autocomplete="off" aria-label="질문 입력" placeholder="페르소나에게 질문해 보세요" maxlength="300" required>
+            <input id="question" autocomplete="off" aria-label="질문 입력" maxlength="300" required>
             <button type="submit" class="send" aria-label="질문 보내기" title="질문 보내기">↑</button>
           </form>
-          <p class="composer-caption">키워드 조합으로 생성한 가상 응답</p>
         </div>
       </section>
       <aside class="panel insights" aria-labelledby="insight-title">

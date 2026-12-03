@@ -107,3 +107,9 @@ dialog::backdrop{background:#25252566}
 .comparison-parts section{background:var(--surface);border-radius:8px;padding:10px;overflow-wrap:anywhere}
 .comparison-parts dl{display:grid;grid-template-columns:max-content 1fr;gap:5px 10px;margin:8px 0 0;font-size:14px}
 .comparison-parts dt{color:var(--muted)}.comparison-parts dd{margin:0}
+
+.profile-select{display:block;padding:12px}
+.profile-select strong{font-size:28px;line-height:1.18}
+.profile-select small span{display:block}
+.profile-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.profile-tags span{padding:3px 8px;border-radius:999px;background:#eee;color:#525252;font-size:13px;overflow-wrap:anywhere}
