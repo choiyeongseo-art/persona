@@ -221,7 +221,6 @@ function keywordDialog(item) {
 
 function compareDialog() {
   showDialog('페르소나별 반론 비교', `<form id="compare-form">
-    <p class="empty">선택한 페르소나에 같은 질문과 검토 대상을 적용합니다.</p>
     ${field('비교할 질문', `<select name="type">${Object.entries(questionLabels).map(([key, name]) => `<option value="${key}">${name}</option>`).join('')}</select>`)}
     <div class="compare-picks">${state.profiles.map(profile => `<label><input type="checkbox" name="profiles" value="${esc(profile.id)}" checked>${esc(profile.name)}</label>`).join('')}</div>
     <button class="button primary">선택한 페르소나 비교</button>
@@ -241,14 +240,25 @@ function compareDialog() {
         frequencies.set(reason, (frequencies.get(reason) ?? 0) + 1);
       }
     }
-    const common = [...frequencies].filter(([, count]) => count > 1).map(([reason, count]) => `${reason} (${count}/${rows.length}명)`);
-    $('#comparison').innerHTML = `<p class="empty">키워드 조합으로 생성한 가상 응답</p>
-      <p class="empty">공통 반론 · ${esc(common.join(', ') || '없음')}</p>
-      <div class="table-wrap"><table><thead><tr><th scope="col">페르소나</th><th scope="col">반론</th><th scope="col">필요한 근거</th><th scope="col">다음 행동</th></tr></thead>
-      <tbody>${rows.flatMap(({ name, parts }) => parts.map(part => `<tr><th scope="row">${esc(name)}</th>
-        <td><small>${scopeName(part.scope)}</small><br>${esc(part.objection || '—')}</td><td>${esc(part.evidence || '—')}</td><td>${esc(part.action || '—')}</td></tr>`)).join('')}</tbody></table></div>`;
-    $('#comparison').insertAdjacentHTML('beforeend', `<div class="message-tools">${rows.map(row =>
-      `<button class="text-button" type="button" data-save-comparison="${esc(row.id)}">${esc(row.name)} 반론 저장</button>`).join('')}</div>`);
+    const common = [...frequencies].filter(([, count]) => count > 1).sort((a, b) => b[1] - a[1]);
+    $('#comparison').innerHTML = `
+      <section class="common-chart" aria-labelledby="common-title">
+        <h3 id="common-title">공통 반론</h3>
+        ${common.length ? `<ul>${common.map(([reason, count]) => `<li>
+          <div class="chart-label"><strong>${esc(reason)}</strong><span>${count}/${rows.length}명</span></div>
+          <meter min="0" max="${rows.length}" value="${count}" aria-label="${esc(reason)} · ${rows.length}명 중 ${count}명"></meter>
+        </li>`).join('')}</ul>` : '<p class="empty">두 명 이상이 언급한 반론이 없습니다.</p>'}
+      </section>
+      <div class="comparison-cards">${rows.map(({ id, name, parts }) => `
+        <article class="comparison-card">
+          <header><h3>${esc(name)}</h3><button class="button secondary" type="button"
+            data-save-comparison="${esc(id)}" aria-label="${esc(name)} 반론 저장">반론 저장</button></header>
+          <div class="comparison-parts">${parts.map(part => `<section><h4>${scopeName(part.scope)}</h4>
+            <dl><dt>반론 내용</dt><dd>${esc(part.objection || '—')}</dd>
+              <dt>필요한 근거</dt><dd>${esc(part.evidence || '—')}</dd>
+              <dt>다음 행동</dt><dd>${esc(part.action || '—')}</dd></dl>
+          </section>`).join('')}</div>
+        </article>`).join('')}</div>`;
     $('#comparison').onclick = event => {
       const key = event.target.closest('[data-save-comparison]')?.dataset.saveComparison;
       const entry = rows.find(row => row.id === key);
