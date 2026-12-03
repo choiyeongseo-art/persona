@@ -11,8 +11,6 @@ button,input,textarea,select{touch-action:manipulation}
 .bar{display:flex;align-items:center;justify-content:space-between;min-height:72px;gap:16px}
 .brand{margin:0;display:flex;align-items:center;gap:11px;font-size:19px;letter-spacing:-.04em;font-weight:850}
 
-.logo{flex:none;width:35px;height:35px;border-radius:10px;display:grid;grid-template-columns:repeat(2,6px);grid-template-rows:repeat(2,6px);gap:3px;place-content:center;background:var(--accent)}
-.logo i{background:#fff;border-radius:2px}.logo i:last-child{opacity:.5}
 
 
 
